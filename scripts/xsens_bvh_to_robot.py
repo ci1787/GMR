@@ -1,7 +1,6 @@
 import argparse
-import os
-import pathlib
-import time
+import pickle
+from pathlib import Path
 
 import numpy as np
 from rich import print
@@ -12,8 +11,6 @@ from general_motion_retargeting import GeneralMotionRetargeting as GMR
 from general_motion_retargeting.utils.xsens import load_xsens_file
 
 if __name__ == "__main__":
-    HERE = pathlib.Path(__file__).parent
-
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--bvh_file",
@@ -36,6 +33,12 @@ if __name__ == "__main__":
     )
 
     parser.add_argument(
+        "--no-viewer",
+        action="store_true",
+        help="Run retargeting without opening the MuJoCo viewer.",
+    )
+
+    parser.add_argument(
         "--video_path",
         type=str,
         default="videos/example.mp4",
@@ -54,12 +57,6 @@ if __name__ == "__main__":
         help="Path to save the robot motion.",
     )
 
-    # parser.add_argument(
-    #     "--axis_order",
-    #     default="zxy",
-    #     help="",
-    # )
-
     parser.add_argument(
         "--scale",
         default=0.01,
@@ -69,9 +66,9 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--reset_to_zero",
-        action="store_true",
-        default=False,
-        help="Set the displacement and Z-axis rotation to zero",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Align horizontal displacement and yaw to the first selected frame.",
     )
 
     parser.add_argument(
@@ -85,7 +82,7 @@ if __name__ == "__main__":
         "--end",
         default=None,
         type=int,
-        help="The sequence number of the last frame that you want to process",
+        help="Exclusive end frame index.",
     )
 
     parser.add_argument(
@@ -99,16 +96,10 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
+    if args.no_viewer and args.record_video:
+        parser.error("--record_video requires the MuJoCo viewer")
 
-    if args.save_path is not None:
-        save_dir = os.path.dirname(args.save_path)
-        if save_dir:  # Only create directory if it's not empty
-            os.makedirs(save_dir, exist_ok=True)
-        qpos_list = []
-
-    # Load SMPLX trajectory
-    # lafan1_data_frames, actual_human_height = load_lafan1_file(args.bvh_file)
-    lafan1_data_frames, actual_human_height, frame_time = load_xsens_file(args)
+    frames, actual_human_height, frame_time = load_xsens_file(args)
 
     # Initialize the retargeting system
     retargeter = GMR(
@@ -117,88 +108,50 @@ if __name__ == "__main__":
         actual_human_height=actual_human_height,
     )
 
-    motion_fps = int(1 / frame_time)
-
-    robot_motion_viewer = RobotMotionViewer(
-        robot_type=args.robot,
-        motion_fps=motion_fps,
-        transparent_robot=0,
-        record_video=args.record_video,
-        video_path=args.video_path,
-        # video_width=2080,
-        # video_height=1170
-    )
-
-    # FPS measurement variables
-    fps_counter = 0
-    fps_start_time = time.time()
-    fps_display_interval = 2.0  # Display FPS every 2 seconds
-
+    motion_fps = round(1 / frame_time)
     print(f"mocap_frame_rate: {motion_fps}")
 
-    # Create tqdm progress bar for the total number of frames
-    pbar = tqdm(total=len(lafan1_data_frames), desc="Retargeting")
-
-    # Start the viewer
-    i = 0
-
-    while i < len(lafan1_data_frames):
-        # FPS measurement
-        fps_counter += 1
-        current_time = time.time()
-        if current_time - fps_start_time >= fps_display_interval:
-            actual_fps = fps_counter / (current_time - fps_start_time)
-            # print(f"Actual rendering FPS: {actual_fps:.2f}")
-            fps_counter = 0
-            fps_start_time = current_time
-
-        # Update progress bar
-        pbar.update(1)
-
-        # Update task targets.
-        smplx_data = lafan1_data_frames[i]
-        smplx_data = lafan1_data_frames[i]
-
-        # retarget
-        qpos = retargeter.retarget(smplx_data)
-
-        # visualize
-        robot_motion_viewer.step(
-            root_pos=qpos[:3],
-            root_rot=qpos[3:7],
-            dof_pos=qpos[7:],
-            human_motion_data=retargeter.scaled_human_data,
-            rate_limit=args.rate_limit,
-            # human_pos_offset=np.array([0.0, 0.0, 0.0])
+    viewer = None
+    if not args.no_viewer:
+        viewer = RobotMotionViewer(
+            robot_type=args.robot,
+            motion_fps=motion_fps,
+            transparent_robot=0,
+            record_video=args.record_video,
+            video_path=args.video_path,
         )
 
-        i += 1
-
-        if args.save_path is not None:
-            qpos_list.append(qpos)
+    qpos_list = []
+    try:
+        for frame in tqdm(frames, desc="Retargeting"):
+            qpos = retargeter.retarget(frame)
+            if viewer is not None:
+                viewer.step(
+                    root_pos=qpos[:3],
+                    root_rot=qpos[3:7],
+                    dof_pos=qpos[7:],
+                    human_motion_data=retargeter.scaled_human_data,
+                    rate_limit=args.rate_limit,
+                )
+            if args.save_path is not None:
+                qpos_list.append(qpos)
+    finally:
+        if viewer is not None:
+            viewer.close()
 
     if args.save_path is not None:
-        import pickle
-
-        root_pos = np.array([qpos[:3] for qpos in qpos_list])
-        root_rot = np.array([qpos[3:7] for qpos in qpos_list])
-        dof_pos = np.array([qpos[7:] for qpos in qpos_list])
-        local_body_pos = None
-        body_names = None
-
+        qpos = np.stack(qpos_list)
         motion_data = {
             "fps": motion_fps,
-            "root_pos": root_pos,
-            "root_rot": root_rot,
-            "dof_pos": dof_pos,
-            "local_body_pos": local_body_pos,
-            "link_body_list": body_names,
+            "root_pos": qpos[:, :3],
+            "root_rot": qpos[:, 3:7],
+            "root_rot_order": "wxyz",
+            "dof_pos": qpos[:, 7:],
+            "local_body_pos": None,
+            "link_body_list": None,
         }
-        with open(args.save_path, "wb") as f:
+        save_path = Path(args.save_path)
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        with save_path.open("wb") as f:
             pickle.dump(motion_data, f)
-        print(f"Saved to {args.save_path}")
-
-    # Close progress bar
-    pbar.close()
-
-    robot_motion_viewer.close()
+        print(f"Saved to {save_path}")

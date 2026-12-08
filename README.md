@@ -400,14 +400,14 @@ uv run general_motion_retargeting/utils/xsens_vendor/mujoco_xsens_bvh_view.py \
 - `--scale` is used to set the scaling value of the displacement, which depends on the relationship between the unit used for the displacement in the dataset and the meter.
 
 - ##### Before using it, you must install PyQt6. `pip install PyQt6`
-- ##### Upon executing this command, a UI interface will be launched, enabling you to adjust the angle values for each channel in the x, y, and z directions of every joint. After completing the adjustments, click the `"Apply and Preview"` button, which will generate an `offset.json` file locally and perform a MuJoCo visualization playback of the BVH file. When running `xsens_bvh_to_robot.py`, it will read the data from this JSON file. Therefore, you need to execute `mujoco_xsens_bvh_view.py` prior to using `xsens_bvh_to_robot.py` for motion retargeting, to ensure that the `offset.json` file exists locally.
+- Use the editor to adjust joint angle offsets and preview the BVH in MuJoCo. Click **Apply and Preview** to write `offsets.json` for use during retargeting.
 
 #### Retarget a single motion:
 ```bash
 # single motion
 uv run scripts/xsens_bvh_to_robot.py \
   --bvh_file <path_to_bvh_data> \
-  --robot <path_to_robot_data> \
+  --robot <robot_id> \
   --save_path <path_to_save_robot_data.pkl> \
   --rate_limit \
   --start <number of the first frame> \
@@ -425,14 +425,33 @@ uv run scripts/xsens_bvh_to_robot.py  \
   --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
   --save_path retargeting_data/h1/251021_04_boxing_120Hz_cm_3DsMax.pkl
 ```
-##### By default you should see the visualization of the retargeted robot motion in a mujoco window. 
+For the 25-DoF I3 model, select `--robot i3`. This example skips the sample's initial calibration frame and saves the motion without opening the viewer.
+
+```bash
+uv run scripts/xsens_bvh_to_robot.py \
+  --robot i3 \
+  --bvh_file /path/to/2026101A-011.bvh \
+  --start 1 \
+  --no-viewer \
+  --save_path retargeting_data/i3/2026101A-011.pkl
+```
+
+Replay the exported motion in MuJoCo.
+
+```bash
+uv run scripts/vis_robot_motion.py \
+  --robot i3 \
+  --robot_motion_path retargeting_data/i3/2026101A-011.pkl
+```
+
+The retargeting command opens a MuJoCo viewer by default. It uses optional joint angle corrections from `offsets.json` in the working directory.
 - `--rate_limit` is used to limit the rate of the retargeted robot motion to keep the same as the human motion. If you want it as fast as possible, remove `--rate_limit`.
 
 - `--start` is used to specify the initial processing frame. If no input is given, processing will start from the first frame by default.
 
-- `--end` is used to specify the final processing frame. If not input, it will be processed by default to the last frame.
+- `--end` is the exclusive end frame index and defaults to the total frame count.
 
-- `--reset_to_zero` is used to reset the displacement and Z-axis rotation to zero.This function, when used in combination with `--start`, will set the data to the initial zero position very well.Because sometimes the first one or two frames of some datasets differ too much from the subsequent data, these data need to be discarded.
+- `--reset_to_zero` aligns horizontal position and yaw to the first selected frame. Use `--no-reset_to_zero` to keep the original horizontal position and yaw.
 
 - `--scale` is used to set the scaling value of the displacement, which depends on the relationship between the unit used for the displacement in the dataset and the meter.
 
@@ -445,53 +464,17 @@ uv run scripts/xsens_bvh_to_robot.py  \
 
 ### Online Streaming (Xsens MVN)
 
-Stream live motion data from **Xsens MVN Software** directly into GMR for real-time robot retargeting.
-
-#### 1. Install the Xsens MVN UDP Data Parser
-
-The `xsens_mvn_robot_python` library parses the Xsens MVN network datagram (Position + Orientation in quaternion format) into Python-accessible data structures. Install the correct `.whl` file for your Python version.
+GMR receives Xsens MVN quaternion poses and retargets them to I3 or Unitree G1 in MuJoCo. The receiver can start while MVN is offline.
 
 ```bash
-# Clone the parser repository
-git clone https://github.com/jiminghe/xsens_mvn_robot_python.git
-cd xsens_mvn_robot_python
-
-# Install the matching wheel for your Python version
-# Example for Python 3.10:
-pip install xsens_mvn_robot_python-*-cp310-*.whl
+uv run scripts/xsens_live_streaming.py --robot i3 --port 9763 --fps 60
 ```
 
-> Select the `.whl` file whose filename contains your Python version tag (e.g. `cp310` for Python 3.10, `cp38` for Python 3.8). This library handles UDP socket binding and datagram unpacking automatically.
+In MVN, open **Options → Network Streamer** and add an enabled destination. Set **Host** to the GMR computer's reachable LAN or VPN IPv4 address (or `127.0.0.1` on the same machine). Set **Port** to `9763`, **Protocol** to **UDP**, and **Stream Rate** to **60 Hz**. Enable **Position + Orientation (Quaternion)** and use the Z-up setting. MVN can send a live suit session or play a recorded `.mvn` file. [Xsens Network Streamer documentation](https://base.xsens.com/article?article=Network-Streamer-in-MVN-1611927767465&lang=zh_CN)
 
-#### 2. Configure the Xsens MVN Network Streamer
+If the GMR host uses an inbound firewall, allow this UDP port from the MVN computer. Use `--bind` to listen on a specific local interface or `--source-ip` to accept a specific sender. `--avatar-id` selects one avatar in a multi-avatar scene.
 
-Launch **Xsens MVN Software** on either Windows or Linux. You can stream from a live recording session while wearing the Xsens Link / Awinda suit, or replay a previously recorded `.mvn` file.
-
-| Step | Action |
-|---|---|
-| 1 | Click **Options → Network Streamer** |
-| 2 | In the pop-up window, click **Add** to create a new stream destination |
-| 3 | Set the **Host Address** (see table below) |
-| 4 | Under Network Streamer Options, tick **Position + Orientation (Quaternion)** only |
-| 5 | No other data sources are needed for GMR retargeting |
-| 6 | Click **OK** — confirm green status on the streamer |
-
-**Host Address Reference:**
-
-| Scenario | Host Address Setting |
-|---|---|
-| MVN on the same Linux machine (MVN Linux) | `127.0.0.1` (localhost) |
-| MVN on Windows → streaming to Ubuntu (same LAN) | Ubuntu IP address, e.g. `192.168.1.10` |
-
-> **Important:** When streaming from a Windows PC to an Ubuntu computer, ensure both machines are on the same LAN. Disable Windows Firewall for the MVN application or create an inbound UDP rule on the MVN default port (`9763`).
-
-#### 3. Run the GMR Live Streaming Script
-
-With the Xsens MVN Network Streamer active, run the live-streaming retargeting script. A MuJoCo window will open showing the retargeted Unitree G1 robot mirroring your movements in real time.
-
-```bash
-uv run scripts/xsens_live_streaming.py
-```
+Use `--no-viewer` to test reception without a display. Add `--save_dir retargeting_data/i3/live` to save a PKL of the received and retargeted poses when you stop the session with Ctrl+C. The receiver keeps the newest complete pose when several frames arrive together. The I3 viewer follows the new pose when the stream resumes.
 
 ### Retargeting from FBX (OptiTrack) to Robot
 

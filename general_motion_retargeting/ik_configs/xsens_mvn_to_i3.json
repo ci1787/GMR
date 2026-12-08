@@ -1,0 +1,53 @@
+{
+    "robot_root_name": "pelvis_link",
+    "human_root_name": "Pelvis",
+    "ground_height": 0.0,
+    "human_height_assumption": 1.8,
+    "use_ik_match_table1": true,
+    "use_ik_match_table2": true,
+    "human_scale_table": {
+        "Pelvis": 1.1,
+        "Chest": 1.1,
+        "Left_UpperLeg": 1.1,
+        "Right_UpperLeg": 1.1,
+        "Left_LowerLeg": 1.1,
+        "Right_LowerLeg": 1.1,
+        "Left_Foot": 1.1,
+        "Right_Foot": 1.1,
+        "Left_UpperArm": 1.0,
+        "Right_UpperArm": 1.0,
+        "Left_Forearm": 1.0,
+        "Right_Forearm": 1.0,
+        "Head": 1.0
+    },
+    "ik_match_table1": {
+        "pelvis_link": ["Pelvis", 100, 10, [0.0, 0.0, 0.23], [1, 0, 0, 0]],
+        "left_hip_pitch_link": ["Left_UpperLeg", 0, 10, [0.0, 0.07, -0.19], [1, 0, 0, 0]],
+        "left_knee_link": ["Left_LowerLeg", 0, 10, [0.0, 0.07, -0.06], [1, 0, 0, 0]],
+        "left_ankle_roll_link": ["Left_Foot", 100, 10, [0.0, 0.05, 0.0], [1, 0, 0, 0]],
+        "right_hip_pitch_link": ["Right_UpperLeg", 0, 10, [0.0, -0.07, -0.19], [1, 0, 0, 0]],
+        "right_knee_link": ["Right_LowerLeg", 0, 10, [0.0, -0.07, -0.06], [1, 0, 0, 0]],
+        "right_ankle_roll_link": ["Right_Foot", 100, 10, [0.0, -0.05, 0.0], [1, 0, 0, 0]],
+        "waist_yaw_link": ["Chest", 0, 10, [0.0, 0.0, 0.0], [1, 0, 0, 0]],
+        "left_shoulder_yaw_link": ["Left_UpperArm", 0, 10, [0.0, 0.0, 0.0], [0.7071068, 0.7071068, 0, 0]],
+        "left_elbow_link": ["Left_Forearm", 0, 10, [0.0, 0.0, 0.0], [0.7071068, 0.7071068, 0, 0]],
+        "right_shoulder_yaw_link": ["Right_UpperArm", 0, 10, [0.0, 0.0, 0.0], [0.7071068, -0.7071068, 0, 0]],
+        "right_elbow_link": ["Right_Forearm", 0, 10, [0.0, 0.0, 0.0], [0.7071068, -0.7071068, 0, 0]],
+        "neck_pitch_link": ["Head", 0, 5, [0, 0, 0], [1, 0, 0, 0]]
+    },
+    "ik_match_table2": {
+        "pelvis_link": ["Pelvis", 100, 5, [0.0, 0.0, 0.23], [1, 0, 0, 0]],
+        "left_hip_pitch_link": ["Left_UpperLeg", 10, 5, [0.0, 0.07, -0.19], [1, 0, 0, 0]],
+        "left_knee_link": ["Left_LowerLeg", 10, 5, [0.0, 0.07, -0.06], [1, 0, 0, 0]],
+        "left_ankle_roll_link": ["Left_Foot", 100, 50, [0.0, 0.05, 0.0], [1, 0, 0, 0]],
+        "right_hip_pitch_link": ["Right_UpperLeg", 10, 5, [0.0, -0.07, -0.19], [1, 0, 0, 0]],
+        "right_knee_link": ["Right_LowerLeg", 10, 5, [0.0, -0.07, -0.06], [1, 0, 0, 0]],
+        "right_ankle_roll_link": ["Right_Foot", 100, 50, [0.0, -0.05, 0.0], [1, 0, 0, 0]],
+        "waist_yaw_link": ["Chest", 0, 10, [0.0, 0.0, 0.0], [1, 0, 0, 0]],
+        "left_shoulder_yaw_link": ["Left_UpperArm", 0, 100, [0.0, 0.0, 0.0], [0.7071068, 0.7071068, 0, 0]],
+        "left_elbow_link": ["Left_Forearm", 0, 5, [0.0, 0.0, 0.0], [0.7071068, 0.7071068, 0, 0]],
+        "right_shoulder_yaw_link": ["Right_UpperArm", 0, 100, [0.0, 0.0, 0.0], [0.7071068, -0.7071068, 0, 0]],
+        "right_elbow_link": ["Right_Forearm", 0, 5, [0.0, 0.0, 0.0], [0.7071068, -0.7071068, 0, 0]],
+        "neck_pitch_link": ["Head", 0, 5, [0, 0, 0], [1, 0, 0, 0]]
+    }
+}

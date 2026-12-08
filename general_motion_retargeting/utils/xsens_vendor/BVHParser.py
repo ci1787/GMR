@@ -343,9 +343,9 @@ class BVHParser:
 
     def _MOTION_data_post_processing(self, rotations, positions, reset_to_zero):
         # 转换为四元数
-        quats = np.array(
-            [[euler_to_quat(rot) for rot in frame] for frame in rotations]
-        )  # (fnum, N, 4)
+        quats = R.from_euler(
+            "xyz", rotations.reshape(-1, 3), degrees=True
+        ).as_quat(scalar_first=True).reshape(*rotations.shape[:-1], 4)
 
         # 消除四元数翻转
         quats = remove_quat_discontinuities(quats)

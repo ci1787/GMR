@@ -19,6 +19,7 @@ ROBOT_XML_DICT = {
     "engineai_pm01": ASSET_ROOT / "engineai_pm01" / "pm_v2.xml",
     "kuavo_s45": ASSET_ROOT / "kuavo_s45" / "biped_s45_collision.xml",
     "hightorque_hi": ASSET_ROOT / "hightorque_hi" / "hi_25dof.xml",
+    "i3": ASSET_ROOT / "i3" / "hi3m.xml",
     "galaxea_r1pro": ASSET_ROOT / "galaxea_r1pro" / "r1_pro.xml",
     "berkeley_humanoid_lite": ASSET_ROOT / "berkeley_humanoid_lite" / "bhl_scene.xml",
     "booster_k1": ASSET_ROOT / "booster_k1" / "K1_serial.xml",
@@ -68,6 +69,7 @@ IK_CONFIG_DICT = {
     "bvh_xsens": {
         "unitree_g1": IK_CONFIG_ROOT / "bvh_xsens_to_g1.json",
         "unitree_h1_2": IK_CONFIG_ROOT / "bvh_xsens_to_h1_2.json",
+        "i3": IK_CONFIG_ROOT / "bvh_xsens_to_i3.json",
     },
     "fbx": {
         "unitree_g1": IK_CONFIG_ROOT / "fbx_to_g1.json",
@@ -81,6 +83,7 @@ IK_CONFIG_DICT = {
     },
     "xsens_mvn": {
         "unitree_g1": IK_CONFIG_ROOT / "xsens_mvn_to_g1.json",
+        "i3": IK_CONFIG_ROOT / "xsens_mvn_to_i3.json",
     },
 }
 
@@ -98,6 +101,7 @@ ROBOT_BASE_DICT = {
     "engineai_pm01": "LINK_BASE",
     "kuavo_s45": "base_link",
     "hightorque_hi": "base_link",
+    "i3": "pelvis_link",
     "galaxea_r1pro": "torso_link4",
     "berkeley_humanoid_lite": "imu_2",
     "booster_k1": "Trunk",
@@ -120,6 +124,7 @@ VIEWER_CAM_DISTANCE_DICT = {
     "engineai_pm01": 2.0,
     "kuavo_s45": 3.0,
     "hightorque_hi": 2.0,
+    "i3": 3.0,
     "galaxea_r1pro": 3.0,
     "berkeley_humanoid_lite": 2.0,
     "booster_k1": 2.0,
