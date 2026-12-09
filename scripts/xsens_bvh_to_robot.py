@@ -23,7 +23,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--robot",
         choices=sorted(IK_CONFIG_DICT["bvh_xsens"]),
-        default="unitree_g1",
+        default="i3",
     )
 
     parser.add_argument(

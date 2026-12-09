@@ -1,478 +1,57 @@
-# GMR: General Motion Retargeting
+# GMR · I3 与 Unitree G1 动作重映射
 
-  <a href="https://arxiv.org/abs/2505.02833">
-    <img src="https://img.shields.io/badge/paper-arXiv%3A2505.02833-b31b1b.svg" alt="arXiv Paper"/>
-  </a> <a href="https://arxiv.org/abs/2510.02252">
-    <img src="https://img.shields.io/badge/paper-arXiv%3A2510.02252-b31b1b.svg" alt="arXiv Paper"/>
-  </a> <a href="https://opensource.org/licenses/MIT">
-    <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/>
-  </a> <a href="https://github.com/YanjieZe/GMR/releases">
-    <img src="https://img.shields.io/badge/version-0.2.0-blue.svg" alt="Version"/>
-  </a> <a href="https://x.com/ZeYanjie/status/1952446745696469334">
-    <img src="https://img.shields.io/badge/twitter-ZeYanjie-blue.svg" alt="Twitter"/>
-  </a> <a href="https://yanjieze.github.io/humanoid-foundation/#GMR">
-    <img src="https://img.shields.io/badge/blog-GMR-blue.svg" alt="Blog"/>
-  </a> <a href="https://www.bilibili.com/video/BV1p1nazeEzC/?share_source=copy_web&vd_source=c76e3ab14ac3f7219a9006b96b4b0f76">
-    <img src="https://img.shields.io/badge/tutorial-BILIBILI-blue.svg" alt="Blog"/>
-  </a>
-
-![Banner for GMR](./assets/GMR.png)
-
-![GMR](./assets/GMR_pipeline.png)
-
-#### Key features of GMR:
-- Real-time high-quality retargeting, unlock the potential of real-time whole-body teleoperation, i.e., [TWIST](https://github.com/YanjieZe/TWIST).
-- Carefully tuned for good performance of RL tracking policies.
-- Support multiple humanoid robots and multiple human motion data formats (See our table below).
-
-> [!NOTE]
-> If you want this repo to support a new robot or a new human motion data format, send the robot files (`.xml`, `.urdf`, and meshes) / human motion data to <a href="mailto:lastyanjieze@gmail.com">Yanjie Ze</a> or create an issue, we will support it as soon as possible. And please make sure the robot files you sent can be open-sourced in this repo.
-
-This repo is licensed under the [MIT License](LICENSE).
-
-
-# News & Updates
-- **2026-01-21:** GMR now supports [Xsens](https://www.xsens.com/) BVH offline data.
-- **2025-12-02:** GMR now supports [TWIST2](https://yanjieze.com/TWIST2), which utilizes [XRoboToolkit SDK](https://github.com/XR-Robotics/XRoboToolkit-PC-Service).
-- **2025-11-17:** To join our community for discussions, you can add my WeChat contact [QR Code](https://yanjieze.com/TWIST2/images/my_wechat.jpg) with info like "[GMR] [Your Name] [Your Affiliation]".
-- **2025-11-08:** [MimicKit] from Jason Peng now supports GMR format. Check [here](https://github.com/xbpeng/MimicKit/tree/main/tools/gmr_to_mimickit).
-- **2025-10-14:** GMR now supports [Nokov](https://www.nokov.com/) BVH data.
-- **2025-10-14:** Add a doc on ik config. See [DOC.md](DOC.md)
-- **2025-10-09:** Check [TWIST](https://github.com/YanjieZe/TWIST) open-sourced code for RL motion tracking.
-- **2025-10-02:** Tech report for GMR is now on [arXiv](https://arxiv.org/abs/2510.02252).
-- **2025-10-01:** GMR now supports converting GMR pickle files to CSV (for beyondmimic), check `scripts/batch_gmr_pkl_to_csv.py`.
-- **2025-09-25:** An introduction on GMR is available on [Bilibili](https://www.bilibili.com/video/BV1p1nazeEzC/?share_source=copy_web&vd_source=c76e3ab14ac3f7219a9006b96b4b0f76).
-- **2025-09-16:** GMR now supports to use [GVHMR](https://github.com/zju3dv/GVHMR) for extracting human pose from **monocular video** and retargeting to robot.
-- **2025-08-28:** GMR now supports using exported offline FBX motion data from [OptiTrack](https://www.optitrack.com/). 
-- **2025-08-24:** GMR now supports velocity limits for the robot motors, `use_velocity_limit=True` by default in `GeneralMotionRetargeting` class (and we use 3*pi as the velocity limit by default); we also add printing of robot DoF/Body/Motor names and their IDs by default, and you can access them via `robot_dof_names`, `robot_body_names`, and `robot_motor_names` attributes.
-- **2025-08-09:** GMR now supports *Unitree G1 with Dex31 hands*.
-- **2025-08-04:** Initial release of GMR. Check our [twitter post](https://x.com/ZeYanjie/status/1952446745696469334).
-
-## Demo
-
-[Extracting human pose with GVHMR and GMR](https://www.bilibili.com/video/BV1Tnpmz9EaE)
-
-## Supported Robots and Data Formats
-
-| Robot | DoF | Supported inputs |
-| --- | ---: | --- |
-| I3 `i3` | 25 | Xsens BVH (3DS Max), Xsens MVN |
-| Unitree G1 `unitree_g1` | 29 | SMPL-X, LAFAN1 BVH, Nokov BVH, Xsens BVH (3DS Max), Xsens MVN, OptiTrack FBX, XRoboToolkit |
-| Unitree G1 with hands `unitree_g1_with_hands` | 43 | SMPL-X, LAFAN1 BVH, OptiTrack FBX streaming |
-
-## Installation
-
-> [!NOTE]
-> The code is tested on Ubuntu 22.04/20.04.
-
-If you do not have [uv](https://docs.astral.sh/uv/) installed, run:
+使用 Xsens BVH 离线导出机器人轨迹，或通过 Xsens MVN 的 UDP 数据流实时重映射。以下命令在 GMR 项目根目录运行。
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
+uv sync --frozen
 ```
 
-Then, from the repo root:
+## 离线重映射
 
-```bash
-uv sync
-```
-
-That's it. You can now run every command in this README directly through `uv run`, no environment activation needed.
-
-<details>
-<summary>Alternative: conda + pip</summary>
-
-First create your conda environment:
-
-```bash
-conda create -n gmr python=3.10 -y
-conda activate gmr
-```
-
-Then, install GMR:
-
-```bash
-pip install -e .
-```
-
-With this setup, run the `uv run <script>` commands in this README as `python <script>` inside the activated environment.
-
-And to resolve some possible rendering issues:
-
-```bash
-conda install -c conda-forge libstdcxx-ng -y
-```
-
-</details>
-
-## Data Preparation
-
-[[SMPLX](https://github.com/vchoutas/smplx) body model] download SMPL-X body models to `assets/body_models` from [SMPL-X](https://smpl-x.is.tue.mpg.de/) and then structure as follows:
-```bash
-- assets/body_models/smplx/
--- SMPLX_NEUTRAL.pkl
--- SMPLX_FEMALE.pkl
--- SMPLX_MALE.pkl
-```
-
-[[AMASS](https://amass.is.tue.mpg.de/) motion data] download raw SMPL-X data to any folder you want from [AMASS](https://amass.is.tue.mpg.de/). NOTE: Do not download SMPL+H data.
-
-[[OMOMO](https://github.com/lijiaman/omomo_release) motion data] download raw OMOMO data to any folder you want from [this google drive file](https://drive.google.com/file/d/1tZVqLB7II0whI-Qjz-z-AU3ponSEyAmm/view?usp=sharing). And process the data into the SMPL-X format using `scripts/convert_omomo_to_smplx.py`.
-
-[[LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) motion data] download raw LAFAN1 bvh files from [the official repo](https://github.com/ubisoft/ubisoft-laforge-animation-dataset), i.e., [lafan1.zip](https://github.com/ubisoft/ubisoft-laforge-animation-dataset/blob/master/lafan1/lafan1.zip).
-
-
-## Human/Robot Motion Data Formulation
-
-To better use this library, you can first have an understanding of the human motion data we use and the robot motion data we obtain.
-
-Each frame of **human motion data** is formulated as a dict of (human_body_name, 3d global translation + global rotation). The rotation is usually represented as quaternion (with wxyz order by default, to align with mujoco).
-
-Each frame of **robot motion data** can be understood as a tuple of (robot_base_translation, robot_base_rotation, robot_joint_positions).
-
-## Usage
-
-### [NEW] PICO Streaming to Robot (TWIST2)
-
-Install PICO SDK:
-1. On your PICO, install PICO SDK: see [here](https://github.com/XR-Robotics/XRoboToolkit-Unity-Client/releases/).
-2. On your own PC, 
-    - Download [deb package for ubuntu 22.04](https://github.com/XR-Robotics/XRoboToolkit-PC-Service/releases/download/v1.0.0/XRoboToolkit_PC_Service_1.0.0_ubuntu_22.04_amd64.deb), or build from the [repo source](https://github.com/XR-Robotics/XRoboToolkit-PC-Service).
-    - To install, use command
-        ```bash
-        sudo dpkg -i XRoboToolkit_PC_Service_1.0.0_ubuntu_22.04_amd64.deb
-        ```
-        then you should see `xrobotoolkit-pc-service` in your APPs. remember to start this app before you do teleopperation.
-    - Build PICO PC Service SDK and Python SDK for PICO streaming:
-        ```bash
-        git clone https://github.com/YanjieZe/XRoboToolkit-PC-Service-Pybind.git
-        cd XRoboToolkit-PC-Service-Pybind
-
-        mkdir -p tmp
-        cd tmp
-        git clone https://github.com/XR-Robotics/XRoboToolkit-PC-Service.git
-        cd XRoboToolkit-PC-Service/RoboticsService/PXREARobotSDK 
-        bash build.sh
-        cd ../../../..
-        
-
-        mkdir -p lib
-        mkdir -p include
-        cp tmp/XRoboToolkit-PC-Service/RoboticsService/PXREARobotSDK/PXREARobotSDK.h include/
-        cp -r tmp/XRoboToolkit-PC-Service/RoboticsService/PXREARobotSDK/nlohmann include/nlohmann/
-        cp tmp/XRoboToolkit-PC-Service/RoboticsService/PXREARobotSDK/build/libPXREARobotSDK.so lib/
-        # rm -rf tmp
-
-        # Install into GMR's environment from the GMR repo root.
-        cd PATH/TO/GMR
-        uv pip install pybind11 cmake
-        uv pip install --no-build-isolation PATH/TO/XRoboToolkit-PC-Service-Pybind
-        ```
-
-You should be all set!
-
-To try it, check [this script from TWIST2](https://github.com/amazon-far/TWIST2/blob/master/teleop.sh):
-```bash
-bash teleop.sh
-```
-You should be able to see the retargeted robot motion in a mujoco window.
-
-### Retargeting from SMPL-X (AMASS, OMOMO) to Robot
-
-> [!NOTE]
-> NOTE: after install SMPL-X, change `ext` in `smplx/body_models.py` from `npz` to `pkl` if you are using SMPL-X pkl files.
-
-Retarget a single motion:
-
-```bash
-uv run scripts/smplx_to_robot.py --smplx_file <path_to_smplx_data> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit
-```
-
-By default you should see the visualization of the retargeted robot motion in a mujoco window.
-If you want to record video, add `--record_video` and `--video_path <your_video_path,mp4>`.
-
-- `--rate_limit` is used to limit the rate of the retargeted robot motion to keep the same as the human motion. If you want it as fast as possible, remove `--rate_limit`.
-
-Retarget a folder of motions:
-
-```bash
-uv run scripts/smplx_to_robot_dataset.py --src_folder <path_to_dir_of_smplx_data> --tgt_folder <path_to_dir_to_save_robot_data> --robot <robot_name>
-```
-
-By default there is no visualization for batch retargeting.
-
-### Retargeting from GVHMR to Robot
-
-First, install GVHMR by following [their official instructions](https://github.com/zju3dv/GVHMR/blob/main/docs/INSTALL.md).
-
-And run their demo that can extract human pose from monocular video:
-
-```bash
-cd PATH/TO/GVHMR
-python tools/demo/demo.py --video=docs/example_video/tennis.mp4 -s
-```
-
-Then you should obtain the saved human pose data in `GVHMR/outputs/demo/tennis/hmr4d_results.pt`.
-
-Then, run the command below to retarget the extracted human pose data to your robot:
-
-```bash
-uv run scripts/gvhmr_to_robot.py --gvhmr_pred_file <path_to_hmr4d_results.pt> --robot unitree_g1 --record_video
-```
-
-
-
-## Retargeting from BVH (LAFAN1, Nokov) to Robot
-
-Retarget a single motion:
-
-```bash
-# single motion
-uv run scripts/bvh_to_robot.py --bvh_file <path_to_bvh_data> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit --format <format>
-```
-
-By default you should see the visualization of the retargeted robot motion in a mujoco window. 
-- `--rate_limit` is used to limit the rate of the retargeted robot motion to keep the same as the human motion. If you want it as fast as possible, remove `--rate_limit`.
-- `--format` is used to specify the format of the BVH data. Supported formats are `lafan1` and `nokov`.
-
-
-Retarget a folder of motions:
-
-```bash
-uv run scripts/bvh_to_robot_dataset.py --src_folder <path_to_dir_of_bvh_data> --tgt_folder <path_to_dir_to_save_robot_data> --robot <robot_name>
-```
-
-By default there is no visualization for batch retargeting.
-
-
-
-## Retargeting from Xsens to Robot
-
-### Offline: Xsens BVH to Robot
-
-#### Visualize Xsens BVH Data using MuJoCo
-
-Install PyQt6:
-```bash
-pip install PyQt6 PyQt6-Qt6 PyQt6-sip
-```
-
-
-```bash
-uv run general_motion_retargeting/utils/xsens_vendor/mujoco_xsens_bvh_view.py \
-  --bvh_file <path_to_dir_of_bvh_data> \
-  --scale <displacement scaling size> \
-  --reset_to_zero
-```
-like
-```bash
-uv run general_motion_retargeting/utils/xsens_vendor/mujoco_xsens_bvh_view.py \
-  --scale 0.01 \
-  --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
-  --reset_to_zero
-```
-
-- `--start` is used to specify the initial processing frame. If no input is given, processing will start from the first frame by default.
-
-- `--end` is used to specify the final processing frame. If not input, it will be processed by default to the last frame.
-
-- `--reset_to_zero` is used to reset the displacement and Z-axis rotation to zero.This function, when used in combination with `--start`, will set the data to the initial zero position very well.Because sometimes the first one or two frames of some datasets differ too much from the subsequent data, these data need to be discarded.
-
-- `--scale` is used to set the scaling value of the displacement, which depends on the relationship between the unit used for the displacement in the dataset and the meter.
-
-- ##### Before using it, you must install PyQt6. `pip install PyQt6`
-- Use the editor to adjust joint angle offsets and preview the BVH in MuJoCo. Click **Apply and Preview** to write `offsets.json` for use during retargeting.
-
-#### Retarget a single motion:
-```bash
-# single motion
-uv run scripts/xsens_bvh_to_robot.py \
-  --bvh_file <path_to_bvh_data> \
-  --robot <robot_id> \
-  --save_path <path_to_save_robot_data.pkl> \
-  --rate_limit \
-  --start <number of the first frame> \
-  --scale <displacement scaling size> \
-  --reset_to_zero \
-  --bvh_format <exported bvh format>
-```
-like
-```bash
-uv run scripts/xsens_bvh_to_robot.py  \
-  --robot unitree_g1 \
-  --scale 0.01 \
-  --reset_to_zero \
-  --bvh_format 3DSM \
-  --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
-  --save_path retargeting_data/g1/251021_04_boxing_120Hz_cm_3DsMax.pkl
-```
-For the 25-DoF I3 model, select `--robot i3`. This example skips the sample's initial calibration frame and saves the motion without opening the viewer.
+输入为 Xsens MVN 导出的 3DS Max BVH。默认目标是 I3。可用仓库自带的 BVH 验证导出。
 
 ```bash
 uv run scripts/xsens_bvh_to_robot.py \
-  --robot i3 \
-  --bvh_file /path/to/2026101A-011.bvh \
-  --start 1 \
+  --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
   --no-viewer \
-  --save_path retargeting_data/i3/2026101A-011.pkl
+  --save_path retargeting_data/i3/example.pkl
 ```
 
-Replay the exported motion in MuJoCo.
+- 将 `--bvh_file` 换成自己的 BVH 路径。用 `--robot unitree_g1` 输出 G1 轨迹。
+- 帧号从 0 开始。若第 0 帧到第 1 帧有明显跳变，使用 `--start 1`。可用 `--end` 指定结束帧，该帧不参与解算。
+- 默认 `--scale 0.01` 将厘米转换为米。省略 `--no-viewer` 可边解算边预览。
+- PKL 保存帧率、浮动基座位置、`wxyz` 四元数和关节角。I3 有 25 个关节角，G1 有 29 个。
+
+回放已保存的 I3 轨迹。
 
 ```bash
 uv run scripts/vis_robot_motion.py \
   --robot i3 \
-  --robot_motion_path retargeting_data/i3/2026101A-011.pkl
+  --robot_motion_path retargeting_data/i3/example.pkl
 ```
 
-The retargeting command opens a MuJoCo viewer by default. It uses optional joint angle corrections from `offsets.json` in the working directory.
-- `--rate_limit` is used to limit the rate of the retargeted robot motion to keep the same as the human motion. If you want it as fast as possible, remove `--rate_limit`.
+## 实时重映射
 
-- `--start` is used to specify the initial processing frame. If no input is given, processing will start from the first frame by default.
+1. 在 GMR 电脑启动 I3 接收器。终端显示 `Waiting for Xsens MXTP02` 时，接收器已开始监听。
 
-- `--end` is the exclusive end frame index and defaults to the total frame count.
+   ```bash
+   uv run scripts/xsens_live_streaming.py --robot i3 --port 9763 --fps 60
+   ```
 
-- `--reset_to_zero` aligns horizontal position and yaw to the first selected frame. Use `--no-reset_to_zero` to keep the original horizontal position and yaw.
+2. 在动捕电脑的 Xsens MVN 打开 **Options → Network Streamer**，新增并启用一个发送目的地。两台电脑之间需要能通过局域网或 VPN 到达。
 
-- `--scale` is used to set the scaling value of the displacement, which depends on the relationship between the unit used for the displacement in the dataset and the meter.
+   | MVN 选项 | 设置 |
+   | --- | --- |
+   | Host | GMR 电脑可达的 IPv4 地址 |
+   | Port | `9763` |
+   | Protocol | UDP |
+   | Stream Rate | 60 Hz |
+   | 数据类型 | Position + Orientation (Quaternion)，Z-up |
 
-##### ！！！！！！！！！！！！！！！！！！ ATTENTION ！！！！！！！！！！！！！！！！！！！！
-- `--bvh_format` is used to set the format of the bvh being parsed. In the Xsens MVN software, BVH files in three formats can be exported. There will be some differences among BVH files in different formats. Here I recommend using the 3D Studio Max format.(In fact, I have not yet completed the parsing of data in other formats.)
+3. 启动动捕或播放 MVN 录制文件。看到 `Receiving Xsens poses from ...` 后，I3 会在 MuJoCo 中更新姿态。
 
-- The exported pkl file will represent quaternions in the `wxyz` format. ^ _ ^
+使用 `--robot unitree_g1` 切换到 G1。使用 `--no-viewer` 可在无图形界面的环境运行。添加 `--save_dir retargeting_data/i3/live` 后，按 Ctrl+C 退出会保存 `xsens_live.pkl`。
 
----
+## 来源与许可
 
-### Online Streaming (Xsens MVN)
-
-GMR receives Xsens MVN quaternion poses and retargets them to I3 or Unitree G1 in MuJoCo. The receiver can start while MVN is offline.
-
-```bash
-uv run scripts/xsens_live_streaming.py --robot i3 --port 9763 --fps 60
-```
-
-In MVN, open **Options → Network Streamer** and add an enabled destination. Set **Host** to the GMR computer's reachable LAN or VPN IPv4 address (or `127.0.0.1` on the same machine). Set **Port** to `9763`, **Protocol** to **UDP**, and **Stream Rate** to **60 Hz**. Enable **Position + Orientation (Quaternion)** and use the Z-up setting. MVN can send a live suit session or play a recorded `.mvn` file. [Xsens Network Streamer documentation](https://base.xsens.com/article?article=Network-Streamer-in-MVN-1611927767465&lang=zh_CN)
-
-If the GMR host uses an inbound firewall, allow this UDP port from the MVN computer. Use `--bind` to listen on a specific local interface or `--source-ip` to accept a specific sender. `--avatar-id` selects one avatar in a multi-avatar scene.
-
-Use `--no-viewer` to test reception without a display. Add `--save_dir retargeting_data/i3/live` to save a PKL of the received and retargeted poses when you stop the session with Ctrl+C. The receiver keeps the newest complete pose when several frames arrive together. The I3 viewer follows the new pose when the stream resumes.
-
-### Retargeting from FBX (OptiTrack) to Robot
-
-#### Offline FBX Files
-
-Retarget a single motion:
-
-1. Install `fbx_sdk` by following [these instructions](https://github.com/nv-tlabs/ASE/tree/main/ase/poselib#importing-from-fbx) and [these instructions](https://github.com/nv-tlabs/ASE/issues/61#issuecomment-2670315114). You will probably need a new conda environment for this.
-
-2. Activate the conda environment where you installed `fbx_sdk`.
-Use the following command to extract motion data from your `.fbx` file:
-
-```bash
-cd third_party
-python poselib/fbx_importer.py --input <path_to_fbx_file.fbx> --output <path_to_save_motion_data.pkl> --root-joint <root_joint_name> --fps <fps>
-```
-
-3. Then, run the command below to retarget the extracted motion data to your robot:
-
-```bash
-# single motion
-uv run scripts/fbx_offline_to_robot.py --motion_file <path_to_saved_motion_data.pkl> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit
-```
-
-By default you should see the visualization of the retargeted robot motion in a mujoco window. 
-
-- `--rate_limit` is used to limit the rate of the retargeted robot motion to keep the same as the human motion. If you want it as fast as possible, remove `--rate_limit`.
-
-#### Online Streaming
-
-We provide the script to use OptiTrack MoCap data for real-time streaming and retargeting.
-
-Usually you will have two computers, one is the server that installed with Motive (Desktop APP for OptiTrack) and the other is the client that installed with GMR.
-
-Find the server ip (the computer that installed with Motive) and client ip (your computer). Set the streaming as follows:
-
-![OptiTrack Streaming](./assets/optitrack.png)
-
-And then run:
-
-```bash
-uv run scripts/optitrack_to_robot.py --server_ip <server_ip> --client_ip <client_ip> --use_multicast False --robot unitree_g1
-```
-
-You should see the visualization of the retargeted robot motion in a mujoco window.
-
-### Visualize saved robot motion
-
-Visualize a single motions:
-
-```bash
-uv run scripts/vis_robot_motion.py --robot <robot_name> --robot_motion_path <path_to_save_robot_data.pkl>
-```
-
-If you want to record video, add `--record_video` and `--video_path <your_video_path,mp4>`.
-
-Visualize a folder of motions:
-
-```bash
-uv run scripts/vis_robot_motion_dataset.py --robot <robot_name> --robot_motion_folder <path_to_save_robot_data_folder>
-```
-
-After launching the MuJoCo visualization window and clicking on it, you can use the following keyboard controls::
-* `[`: play the previous motion
-* `]`: play the next motion
-* `space`: toggle play/pause
-
-## Speed Benchmark
-
-| CPU | Retargeting Speed |
-| --- | --- |
-| AMD Ryzen Threadripper 7960X 24-Cores | 60~70 FPS |
-| 13th Gen Intel Core i9-13900K 24-Cores | 35~45 FPS |
-| TBD | TBD |
-
-## Citation
-
-If you find our code useful, please consider citing our related papers:
-
-```bibtex
-@article{joao2025gmr,
-  title={Retargeting Matters: General Motion Retargeting for Humanoid Motion Tracking},
-  author= {Joao Pedro Araujo and Yanjie Ze and Pei Xu and Jiajun Wu and C. Karen Liu},
-  year= {2025},
-  journal= {arXiv preprint arXiv:2510.02252}
-}
-```
-
-```bibtex
-@article{ze2025twist,
-  title={TWIST: Teleoperated Whole-Body Imitation System},
-  author= {Yanjie Ze and Zixuan Chen and João Pedro Araújo and Zi-ang Cao and Xue Bin Peng and Jiajun Wu and C. Karen Liu},
-  year= {2025},
-  journal= {arXiv preprint arXiv:2505.02833}
-}
-```
-
-and this github repo:
-
-```bibtex
-@software{ze2025gmr,
-  title={GMR: General Motion Retargeting},
-  author= {Yanjie Ze and João Pedro Araújo and Jiajun Wu and C. Karen Liu},
-  year= {2025},
-  url= {https://github.com/YanjieZe/GMR},
-  note= {GitHub repository}
-}
-```
-
-## Known Issues
-
-Designing a single config for all different humans is not trivial. We observe some motions might have bad retargeting results. If you observe some bad results, please let us know! We now have a collection of such motions in [TEST_MOTIONS.md](TEST_MOTIONS.md).
-
-## Acknowledgement
-
-Our IK solver is built upon [mink](https://github.com/kevinzakka/mink) and [mujoco](https://github.com/google-deepmind/mujoco). Our visualization is built upon [mujoco](https://github.com/google-deepmind/mujoco). The human motion data we try includes [AMASS](https://amass.is.tue.mpg.de/), [OMOMO](https://github.com/lijiaman/omomo_release), and [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset).
-
-Upstream Unitree G1 model files
-
-* [Unitree G1](https://github.com/unitreerobotics/unitree_ros): [Link to file](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description)
+项目基于 [上游 GMR](https://github.com/YanjieZe/GMR) 和 [Unitree ROS 的 G1 模型](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description)。许可见 [LICENSE](LICENSE) 和 [G1 模型许可](assets/unitree_g1/LICENSE)。实时连接设置见 [Xsens Network Streamer 说明](https://base.xsens.com/article?article=Network-Streamer-in-MVN-1611927767465&lang=zh_CN)。
