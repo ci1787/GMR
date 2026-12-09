@@ -32,6 +32,8 @@ This repo is licensed under the [MIT License](LICENSE).
 
 
 # News & Updates
+- **2026-01-21:** GMR now supports [Xsens](https://www.xsens.com/) BVH offline data.
+- **2026-01-12:** GMR now supports [Fourier GR3](https://www.fftai.com/), the 17th humanoid robot in the repo.
 - **2025-12-02:** GMR now supports [TWIST2](https://yanjieze.com/TWIST2), which utilizes [XRoboToolkit SDK](https://github.com/XR-Robotics/XRoboToolkit-PC-Service).
 - **2025-11-17:** To join our community for discussions, you can add my WeChat contact [QR Code](https://yanjieze.com/TWIST2/images/my_wechat.jpg) with info like "[GMR] [Your Name] [Your Affiliation]".
 - **2025-11-08:** [MimicKit] from Jason Peng now supports GMR format. Check [here](https://github.com/xbpeng/MimicKit/tree/main/tools/gmr_to_mimickit).
@@ -168,9 +170,11 @@ This repo is licensed under the [MIT License](LICENSE).
 | 14 | PND Adam Lite `pnd_adam_lite`  | Leg (2\*6) + Waist (3) + Arm (2\*5) = 25 | ✅ | TBD | TBD | TBD |
 | 15 | Tienkung `tienkung`  | Leg (2\*6) + Arm (2\*4) = 20 | ✅ | TBD | TBD | TBD |
 | 16 | PAL Robotics' Talos `pal_talos`  | Head (2) + Arm (2\*7) + Waist (2) + Leg (2\*6) = 30 | ✅ | TBD | TBD | TBD |
+| 17 | Fourier GR3 `fourier_gr3`  | Head (2) + Arm (2\*7) + Waist (3) + Leg (2\*6) = 31 | ✅ | TBD | TBD | TBD |
+| 18 | Unitree H2 `unitree_h2` | Leg (2\*6) + Waist (3) + Arm (2\*7) = 29 (head fixed in the MJCF) | TBD | ✅ | TBD | TBD | TBD |
 | More robots coming soon ! |
-| 16 | AgiBot A2 `agibot_a2` | TBD | TBD | TBD | TBD | TBD |
-| 17 | OpenLoong `openloong` | TBD | TBD | TBD | TBD | TBD |
+| 19 | AgiBot A2 `agibot_a2` | TBD | TBD | TBD | TBD | TBD |
+| 20 | OpenLoong `openloong` | TBD | TBD | TBD | TBD | TBD |
 
 
 
@@ -179,6 +183,23 @@ This repo is licensed under the [MIT License](LICENSE).
 
 > [!NOTE]
 > The code is tested on Ubuntu 22.04/20.04.
+
+If you do not have [uv](https://docs.astral.sh/uv/) installed, run:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then, from the repo root:
+
+```bash
+uv sync
+```
+
+That's it. You can now run every command in this README directly through `uv run`, no environment activation needed.
+
+<details>
+<summary>Alternative: conda + pip</summary>
 
 First create your conda environment:
 
@@ -193,13 +214,15 @@ Then, install GMR:
 pip install -e .
 ```
 
-After installing SMPLX, change `ext` in `smplx/body_models.py` from `npz` to `pkl` if you are using SMPL-X pkl files.
+With this setup, run the `uv run <script>` commands in this README as `python <script>` inside the activated environment.
 
 And to resolve some possible rendering issues:
 
 ```bash
 conda install -c conda-forge libstdcxx-ng -y
 ```
+
+</details>
 
 ## Data Preparation
 
@@ -241,8 +264,6 @@ Install PICO SDK:
         then you should see `xrobotoolkit-pc-service` in your APPs. remember to start this app before you do teleopperation.
     - Build PICO PC Service SDK and Python SDK for PICO streaming:
         ```bash
-        conda activate gmr
-
         git clone https://github.com/YanjieZe/XRoboToolkit-PC-Service-Pybind.git
         cd XRoboToolkit-PC-Service-Pybind
 
@@ -261,10 +282,10 @@ Install PICO SDK:
         cp tmp/XRoboToolkit-PC-Service/RoboticsService/PXREARobotSDK/build/libPXREARobotSDK.so lib/
         # rm -rf tmp
 
-        # Build the project
-        conda install -c conda-forge pybind11
-        pip uninstall -y xrobotoolkit_sdk
-        python setup.py install
+        # Install into GMR's environment from the GMR repo root.
+        cd PATH/TO/GMR
+        uv pip install pybind11 cmake
+        uv pip install --no-build-isolation PATH/TO/XRoboToolkit-PC-Service-Pybind
         ```
 
 You should be all set!
@@ -283,7 +304,7 @@ You should be able to see the retargeted robot motion in a mujoco window.
 Retarget a single motion:
 
 ```bash
-python scripts/smplx_to_robot.py --smplx_file <path_to_smplx_data> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit
+uv run scripts/smplx_to_robot.py --smplx_file <path_to_smplx_data> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit
 ```
 
 By default you should see the visualization of the retargeted robot motion in a mujoco window.
@@ -294,7 +315,7 @@ If you want to record video, add `--record_video` and `--video_path <your_video_
 Retarget a folder of motions:
 
 ```bash
-python scripts/smplx_to_robot_dataset.py --src_folder <path_to_dir_of_smplx_data> --tgt_folder <path_to_dir_to_save_robot_data> --robot <robot_name>
+uv run scripts/smplx_to_robot_dataset.py --src_folder <path_to_dir_of_smplx_data> --tgt_folder <path_to_dir_to_save_robot_data> --robot <robot_name>
 ```
 
 By default there is no visualization for batch retargeting.
@@ -306,7 +327,7 @@ First, install GVHMR by following [their official instructions](https://github.c
 And run their demo that can extract human pose from monocular video:
 
 ```bash
-cd path/to/GVHMR
+cd PATH/TO/GVHMR
 python tools/demo/demo.py --video=docs/example_video/tennis.mp4 -s
 ```
 
@@ -315,7 +336,7 @@ Then you should obtain the saved human pose data in `GVHMR/outputs/demo/tennis/h
 Then, run the command below to retarget the extracted human pose data to your robot:
 
 ```bash
-python scripts/gvhmr_to_robot.py --gvhmr_pred_file <path_to_hmr4d_results.pt> --robot unitree_g1 --record_video
+uv run scripts/gvhmr_to_robot.py --gvhmr_pred_file <path_to_hmr4d_results.pt> --robot unitree_g1 --record_video
 ```
 
 
@@ -326,7 +347,7 @@ Retarget a single motion:
 
 ```bash
 # single motion
-python scripts/bvh_to_robot.py --bvh_file <path_to_bvh_data> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit --format <format>
+uv run scripts/bvh_to_robot.py --bvh_file <path_to_bvh_data> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit --format <format>
 ```
 
 By default you should see the visualization of the retargeted robot motion in a mujoco window. 
@@ -337,10 +358,123 @@ By default you should see the visualization of the retargeted robot motion in a 
 Retarget a folder of motions:
 
 ```bash
-python scripts/bvh_to_robot_dataset.py --src_folder <path_to_dir_of_bvh_data> --tgt_folder <path_to_dir_to_save_robot_data> --robot <robot_name>
+uv run scripts/bvh_to_robot_dataset.py --src_folder <path_to_dir_of_bvh_data> --tgt_folder <path_to_dir_to_save_robot_data> --robot <robot_name>
 ```
 
 By default there is no visualization for batch retargeting.
+
+
+
+## Retargeting from Xsens to Robot
+
+### Offline: Xsens BVH to Robot
+
+#### Visualize Xsens BVH Data using MuJoCo
+
+Install PyQt6:
+```bash
+pip install PyQt6 PyQt6-Qt6 PyQt6-sip
+```
+
+
+```bash
+uv run general_motion_retargeting/utils/xsens_vendor/mujoco_xsens_bvh_view.py \
+  --bvh_file <path_to_dir_of_bvh_data> \
+  --scale <displacement scaling size> \
+  --reset_to_zero
+```
+like
+```bash
+uv run general_motion_retargeting/utils/xsens_vendor/mujoco_xsens_bvh_view.py \
+  --scale 0.01 \
+  --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
+  --reset_to_zero
+```
+
+- `--start` is used to specify the initial processing frame. If no input is given, processing will start from the first frame by default.
+
+- `--end` is used to specify the final processing frame. If not input, it will be processed by default to the last frame.
+
+- `--reset_to_zero` is used to reset the displacement and Z-axis rotation to zero.This function, when used in combination with `--start`, will set the data to the initial zero position very well.Because sometimes the first one or two frames of some datasets differ too much from the subsequent data, these data need to be discarded.
+
+- `--scale` is used to set the scaling value of the displacement, which depends on the relationship between the unit used for the displacement in the dataset and the meter.
+
+- ##### Before using it, you must install PyQt6. `pip install PyQt6`
+- Use the editor to adjust joint angle offsets and preview the BVH in MuJoCo. Click **Apply and Preview** to write `offsets.json` for use during retargeting.
+
+#### Retarget a single motion:
+```bash
+# single motion
+uv run scripts/xsens_bvh_to_robot.py \
+  --bvh_file <path_to_bvh_data> \
+  --robot <robot_id> \
+  --save_path <path_to_save_robot_data.pkl> \
+  --rate_limit \
+  --start <number of the first frame> \
+  --scale <displacement scaling size> \
+  --reset_to_zero \
+  --bvh_format <exported bvh format>
+```
+like
+```bash
+uv run scripts/xsens_bvh_to_robot.py  \
+  --robot unitree_h1_2 \
+  --scale 0.01 \
+  --reset_to_zero \
+  --bvh_format 3DSM \
+  --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
+  --save_path retargeting_data/h1/251021_04_boxing_120Hz_cm_3DsMax.pkl
+```
+For the 25-DoF I3 model, select `--robot i3`. This example skips the sample's initial calibration frame and saves the motion without opening the viewer.
+
+```bash
+uv run scripts/xsens_bvh_to_robot.py \
+  --robot i3 \
+  --bvh_file /path/to/2026101A-011.bvh \
+  --start 1 \
+  --no-viewer \
+  --save_path retargeting_data/i3/2026101A-011.pkl
+```
+
+Replay the exported motion in MuJoCo.
+
+```bash
+uv run scripts/vis_robot_motion.py \
+  --robot i3 \
+  --robot_motion_path retargeting_data/i3/2026101A-011.pkl
+```
+
+The retargeting command opens a MuJoCo viewer by default. It uses optional joint angle corrections from `offsets.json` in the working directory.
+- `--rate_limit` is used to limit the rate of the retargeted robot motion to keep the same as the human motion. If you want it as fast as possible, remove `--rate_limit`.
+
+- `--start` is used to specify the initial processing frame. If no input is given, processing will start from the first frame by default.
+
+- `--end` is the exclusive end frame index and defaults to the total frame count.
+
+- `--reset_to_zero` aligns horizontal position and yaw to the first selected frame. Use `--no-reset_to_zero` to keep the original horizontal position and yaw.
+
+- `--scale` is used to set the scaling value of the displacement, which depends on the relationship between the unit used for the displacement in the dataset and the meter.
+
+##### ！！！！！！！！！！！！！！！！！！ ATTENTION ！！！！！！！！！！！！！！！！！！！！
+- `--bvh_format` is used to set the format of the bvh being parsed. In the Xsens MVN software, BVH files in three formats can be exported. There will be some differences among BVH files in different formats. Here I recommend using the 3D Studio Max format.(In fact, I have not yet completed the parsing of data in other formats.)
+
+- The exported pkl file will represent quaternions in the `wxyz` format. ^ _ ^
+
+---
+
+### Online Streaming (Xsens MVN)
+
+GMR receives Xsens MVN quaternion poses and retargets them to I3 or Unitree G1 in MuJoCo. The receiver can start while MVN is offline.
+
+```bash
+uv run scripts/xsens_live_streaming.py --robot i3 --port 9763 --fps 60
+```
+
+In MVN, open **Options → Network Streamer** and add an enabled destination. Set **Host** to the GMR computer's reachable LAN or VPN IPv4 address (or `127.0.0.1` on the same machine). Set **Port** to `9763`, **Protocol** to **UDP**, and **Stream Rate** to **60 Hz**. Enable **Position + Orientation (Quaternion)** and use the Z-up setting. MVN can send a live suit session or play a recorded `.mvn` file. [Xsens Network Streamer documentation](https://base.xsens.com/article?article=Network-Streamer-in-MVN-1611927767465&lang=zh_CN)
+
+If the GMR host uses an inbound firewall, allow this UDP port from the MVN computer. Use `--bind` to listen on a specific local interface or `--source-ip` to accept a specific sender. `--avatar-id` selects one avatar in a multi-avatar scene.
+
+Use `--no-viewer` to test reception without a display. Add `--save_dir retargeting_data/i3/live` to save a PKL of the received and retargeted poses when you stop the session with Ctrl+C. The receiver keeps the newest complete pose when several frames arrive together. The I3 viewer follows the new pose when the stream resumes.
 
 ### Retargeting from FBX (OptiTrack) to Robot
 
@@ -361,9 +495,8 @@ python poselib/fbx_importer.py --input <path_to_fbx_file.fbx> --output <path_to_
 3. Then, run the command below to retarget the extracted motion data to your robot:
 
 ```bash
-conda activate gmr
 # single motion
-python scripts/fbx_offline_to_robot.py --motion_file <path_to_saved_motion_data.pkl> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit
+uv run scripts/fbx_offline_to_robot.py --motion_file <path_to_saved_motion_data.pkl> --robot <path_to_robot_data> --save_path <path_to_save_robot_data.pkl> --rate_limit
 ```
 
 By default you should see the visualization of the retargeted robot motion in a mujoco window. 
@@ -383,7 +516,7 @@ Find the server ip (the computer that installed with Motive) and client ip (your
 And then run:
 
 ```bash
-python scripts/optitrack_to_robot.py --server_ip <server_ip> --client_ip <client_ip> --use_multicast False --robot unitree_g1
+uv run scripts/optitrack_to_robot.py --server_ip <server_ip> --client_ip <client_ip> --use_multicast False --robot unitree_g1
 ```
 
 You should see the visualization of the retargeted robot motion in a mujoco window.
@@ -393,7 +526,7 @@ You should see the visualization of the retargeted robot motion in a mujoco wind
 Visualize a single motions:
 
 ```bash
-python scripts/vis_robot_motion.py --robot <robot_name> --robot_motion_path <path_to_save_robot_data.pkl>
+uv run scripts/vis_robot_motion.py --robot <robot_name> --robot_motion_path <path_to_save_robot_data.pkl>
 ```
 
 If you want to record video, add `--record_video` and `--video_path <your_video_path,mp4>`.
@@ -401,7 +534,7 @@ If you want to record video, add `--record_video` and `--video_path <your_video_
 Visualize a folder of motions:
 
 ```bash
-python scripts/vis_robot_motion_dataset.py --robot <robot_name> --robot_motion_folder <path_to_save_robot_data_folder>
+uv run scripts/vis_robot_motion_dataset.py --robot <robot_name> --robot_motion_folder <path_to_save_robot_data_folder>
 ```
 
 After launching the MuJoCo visualization window and clicking on it, you can use the following keyboard controls::
