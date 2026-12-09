@@ -23,7 +23,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--robot",
         choices=sorted(IK_CONFIG_DICT["bvh_xsens"]),
-        default="unitree_h1_2",
+        default="unitree_g1",
     )
 
     parser.add_argument(
@@ -52,7 +52,6 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--save_path",
-        # default="./retargeting_data/unitree_h1_2_xsens_walk.pkl",
         default=None,
         help="Path to save the robot motion.",
     )

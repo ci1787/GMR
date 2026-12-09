@@ -2,7 +2,7 @@ name: tests
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -25,13 +25,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Keep CI fast: only the packages, tests, and the robot assets the
-          # regression tests use (the full assets tree is ~1.2 GB).
+          # The regression tests use the Unitree G1 model.
           sparse-checkout: |
             general_motion_retargeting
             tests
             assets/unitree_g1
-            assets/booster_t1
             pyproject.toml
             uv.lock
             README.md

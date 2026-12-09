@@ -33,11 +33,9 @@ This repo is licensed under the [MIT License](LICENSE).
 
 # News & Updates
 - **2026-01-21:** GMR now supports [Xsens](https://www.xsens.com/) BVH offline data.
-- **2026-01-12:** GMR now supports [Fourier GR3](https://www.fftai.com/), the 17th humanoid robot in the repo.
 - **2025-12-02:** GMR now supports [TWIST2](https://yanjieze.com/TWIST2), which utilizes [XRoboToolkit SDK](https://github.com/XR-Robotics/XRoboToolkit-PC-Service).
 - **2025-11-17:** To join our community for discussions, you can add my WeChat contact [QR Code](https://yanjieze.com/TWIST2/images/my_wechat.jpg) with info like "[GMR] [Your Name] [Your Affiliation]".
 - **2025-11-08:** [MimicKit] from Jason Peng now supports GMR format. Check [here](https://github.com/xbpeng/MimicKit/tree/main/tools/gmr_to_mimickit).
-- **2025-10-15:** Now supporting [PAL Robotics' Talos](https://pal-robotics.com/robot/talos/), the 15th humanoid robot.
 - **2025-10-14:** GMR now supports [Nokov](https://www.nokov.com/) BVH data.
 - **2025-10-14:** Add a doc on ik config. See [DOC.md](DOC.md)
 - **2025-10-09:** Check [TWIST](https://github.com/YanjieZe/TWIST) open-sourced code for RL motion tracking.
@@ -45,139 +43,22 @@ This repo is licensed under the [MIT License](LICENSE).
 - **2025-10-01:** GMR now supports converting GMR pickle files to CSV (for beyondmimic), check `scripts/batch_gmr_pkl_to_csv.py`.
 - **2025-09-25:** An introduction on GMR is available on [Bilibili](https://www.bilibili.com/video/BV1p1nazeEzC/?share_source=copy_web&vd_source=c76e3ab14ac3f7219a9006b96b4b0f76).
 - **2025-09-16:** GMR now supports to use [GVHMR](https://github.com/zju3dv/GVHMR) for extracting human pose from **monocular video** and retargeting to robot.
-- **2025-09-12:** GMR now supports [Tienkung](https://github.com/Open-X-Humanoid/TienKung-Lab), the 14th humanoid robot in the repo.
-- **2025-08-30:** GMR now supports [Unitree H1 2](https://www.unitree.com/cn/h1) and [PND Adam Lite](https://pndbotics.com/), the 12th and 13th humanoid robots in the repo.
-- **2025-08-28:** GMR now supports [Booster T1](https://www.boosterobotics.com/) for both 23dof and 29dof.
 - **2025-08-28:** GMR now supports using exported offline FBX motion data from [OptiTrack](https://www.optitrack.com/). 
-- **2025-08-27:** GMR now supports [Berkeley Humanoid Lite](https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets), the 11th humanoid robot in the repo.
-- **2025-08-24:** GMR now supports [Unitree H1](https://www.unitree.com/h1/), the 10th humanoid robot in the repo.
 - **2025-08-24:** GMR now supports velocity limits for the robot motors, `use_velocity_limit=True` by default in `GeneralMotionRetargeting` class (and we use 3*pi as the velocity limit by default); we also add printing of robot DoF/Body/Motor names and their IDs by default, and you can access them via `robot_dof_names`, `robot_body_names`, and `robot_motor_names` attributes.
-- **2025-08-10:** GMR now supports [Booster K1](https://www.boosterobotics.com/), the 9th robot in the repo.
 - **2025-08-09:** GMR now supports *Unitree G1 with Dex31 hands*.
-- **2025-08-07:** GMR now supports [Galexea R1 Pro](https://galaxea-dynamics.com/) (this is a wheeled humanoid robot!) and [KUAVO](https://www.kuavo.ai/), the 7th and 8th humanoid robots in the repo.
-- **2025-08-06:** GMR now supports [HighTorque Hi](https://www.hightorquerobotics.com/hi/), the 6th humanoid robot in the repo.
 - **2025-08-04:** Initial release of GMR. Check our [twitter post](https://x.com/ZeYanjie/status/1952446745696469334).
 
-## Demos
+## Demo
 
-<table>
-  <tr>
-    <td align="center" width="20%">
-      <b>Demo 1</b><br>
-      Retargeting LAFAN1 dancing motion to 5 robots.<br>
-      <video src="https://github.com/user-attachments/assets/23566fa5-6335-46b9-957b-4b26aed11b9e" width="200" controls></video>
-    </td>
-    <td align="center" width="20%">
-      <b>Demo 2</b><br>
-      Galexea R1 Pro robot (view 1).<br>
-      <video src="https://github.com/user-attachments/assets/903ed0b0-0ac5-4226-8f82-5a88631e9b7c" width="200" controls></video>
-    </td>
-    <td align="center" width="20%">
-      <b>Demo 3</b><br>
-      Galexea R1 Pro robot (view 2).<br>
-      <video src="https://github.com/user-attachments/assets/deea0e64-f1c6-41bc-8661-351682006d5d" width="200" controls></video>
-    </td>
-    <td align="center" width="20%">
-      <b>Demo 4</b><br>
-      Switching robots by changing one argument.<br>
-      <video src="https://github.com/user-attachments/assets/03f10902-c541-40b1-8104-715a5759fd5e" width="200" controls></video>
-    </td>
-    <td align="center" width="20%">
-      <b>Demo 5</b><br>
-      HighTorque robot doing a twist dance.<br>
-      <video src="https://github.com/user-attachments/assets/1d3e663b-f29e-41b1-8e15-5c0deb6a4a5c" width="200" controls></video>
-    </td>
-  </tr>
-
-  <tr>
-    <td align="center">
-      <b>Demo 6</b><br>
-      Kuavo robot picking up a box.<br>
-      <video src="https://github.com/user-attachments/assets/02fc8f41-c363-484b-a329-4f4e83ed5b80" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 7</b><br>
-      Unitree H1 robot doing a ChaCha dance.<br>
-      <video src="https://github.com/user-attachments/assets/28ee6f0f-be30-42bb-8543-cf1152d97724" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 8</b><br>
-      Booster T1 robot jumping (view 1).<br>
-      <video src="https://github.com/user-attachments/assets/2c75a146-e28f-4327-930f-5281bfc2ca9c" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 9</b><br>
-      Booster T1 robot jumping (view 2).<br>
-      <video src="https://github.com/user-attachments/assets/ff10c7ef-4357-4789-9219-23c6db8dba6d" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 10</b><br>
-      Unitree H1-2 robot jumping.<br>
-      <video src="https://github.com/user-attachments/assets/2382d8ce-7902-432f-ab45-348a11eeb312" width="200" controls></video>
-    </td>
-  </tr>
-
-  <tr>
-    <td align="center">
-      <b>Demo 11</b><br>
-      PND Adam Lite robot.<br>
-      <video src="https://github.com/user-attachments/assets/a8ef1409-88f1-4393-9cd0-d2b14216d2a4" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 12</b><br>
-      Tienkung robot walking.<br>
-      <video src="https://github.com/user-attachments/assets/7a775ecc-4254-450c-a3eb-49e843b8e331" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 13</b><br>
-      Extracting human pose (GVHMR + GMR).<br>
-      <a href="https://www.bilibili.com/video/BV1Tnpmz9EaE">▶ Watch on Bilibili</a>
-    </td>
-    <td align="center">
-      <b>Demo 14</b><br>
-      PAL Robotics’ Talos robot fighting.<br>
-      <video src="https://github.com/user-attachments/assets/3ec0bf80-80c1-4181-a623-dc2b072c2ca2" width="200" controls></video>
-    </td>
-    <td align="center">
-      <b>Demo 15</b><br>
-      (Optional placeholder if you add a new one later!)<br>
-      <i>Coming soon...</i>
-    </td>
-  </tr>
-</table>
-
+[Extracting human pose with GVHMR and GMR](https://www.bilibili.com/video/BV1Tnpmz9EaE)
 
 ## Supported Robots and Data Formats
 
-
-
-| Assigned ID | Robot/Data Format | Robot DoF | SMPLX ([AMASS](https://amass.is.tue.mpg.de/), [OMOMO](https://github.com/lijiaman/omomo_release)) | BVH [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset)| FBX ([OptiTrack](https://www.optitrack.com/)) |  BVH [Nokov](https://www.nokov.com/) | PICO ([XRoboToolkit](https://github.com/XR-Robotics/XRoboToolkit-PC-Service)) | More formats coming soon | 
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unitree G1 `unitree_g1` | Leg (2\*6) + Waist (3) + Arm (2\*7) = 29 | ✅ | ✅ | ✅ |  ✅ | ✅ |
-| 1 | Unitree G1 with Hands `unitree_g1_with_hands` | Leg (2\*6) + Waist (3) + Arm (2\*7) + Hand (2\*7) = 43 | ✅ | ✅ | ✅ | TBD | TBD |
-| 2 | Unitree H1 `unitree_h1` | Leg (2\*5) + Waist (1) + Arm (2\*4) = 19 | ✅ | TBD | TBD | TBD | TBD |
-| 3 | Unitree H1 2 `unitree_h1_2` | Leg (2\*6) + Waist (1) + Arm (2\*7) = 27 | ✅ | TBD | TBD | TBD | TBD |
-| 4 | Booster T1 `booster_t1` | TBD | ✅ |  TBD  | TBD | TBD |
-| 5 | Booster T1 29dof `booster_t1_29dof` | TBD | ✅ |  ✅  | TBD | TBD |
-| 6 | Booster K1 `booster_k1` | Neck (2) + Arm (2\*4) + Leg (2\*6) = 22 | ✅ | TBD | TBD | TBD |
-| 7 | Stanford ToddlerBot `stanford_toddy` | TBD | ✅ | ✅ | TBD | TBD |
-| 8 | Fourier N1 `fourier_n1` | TBD | ✅ | ✅ | TBD | TBD |
-| 9 | ENGINEAI PM01 `engineai_pm01` | TBD | ✅ | ✅ | TBD | TBD |
-| 10 | HighTorque Hi `hightorque_hi` | Head (2) + Arm (2\*5) + Waist (1) + Leg (2\*6) = 25 | ✅ | TBD | TBD | TBD |
-| 11 | Galaxea R1 Pro `galaxea_r1pro` (this is a wheeled robot!) |  Base (6) + Torso (4) + Arm (2*7) = 24 | ✅ | TBD | TBD | TBD |
-| 12 | Kuavo `kuavo_s45` |  Head (2) + Arm (2\*7) + Leg (2\*6) = 28 | ✅ | TBD | TBD | TBD |
-| 13 | Berkeley Humanoid Lite `berkeley_humanoid_lite` (need further tuning) | Leg (2\*6) + Arm (2\*5) = 22 | ✅ | TBD | TBD | TBD |
-| 14 | PND Adam Lite `pnd_adam_lite`  | Leg (2\*6) + Waist (3) + Arm (2\*5) = 25 | ✅ | TBD | TBD | TBD |
-| 15 | Tienkung `tienkung`  | Leg (2\*6) + Arm (2\*4) = 20 | ✅ | TBD | TBD | TBD |
-| 16 | PAL Robotics' Talos `pal_talos`  | Head (2) + Arm (2\*7) + Waist (2) + Leg (2\*6) = 30 | ✅ | TBD | TBD | TBD |
-| 17 | Fourier GR3 `fourier_gr3`  | Head (2) + Arm (2\*7) + Waist (3) + Leg (2\*6) = 31 | ✅ | TBD | TBD | TBD |
-| 18 | Unitree H2 `unitree_h2` | Leg (2\*6) + Waist (3) + Arm (2\*7) = 29 (head fixed in the MJCF) | TBD | ✅ | TBD | TBD | TBD |
-| More robots coming soon ! |
-| 19 | AgiBot A2 `agibot_a2` | TBD | TBD | TBD | TBD | TBD |
-| 20 | OpenLoong `openloong` | TBD | TBD | TBD | TBD | TBD |
-
-
-
+| Robot | DoF | Supported inputs |
+| --- | ---: | --- |
+| I3 `i3` | 25 | Xsens BVH (3DS Max), Xsens MVN |
+| Unitree G1 `unitree_g1` | 29 | SMPL-X, LAFAN1 BVH, Nokov BVH, Xsens BVH (3DS Max), Xsens MVN, OptiTrack FBX, XRoboToolkit |
+| Unitree G1 with hands `unitree_g1_with_hands` | 43 | SMPL-X, LAFAN1 BVH, OptiTrack FBX streaming |
 
 ## Installation
 
@@ -418,12 +299,12 @@ uv run scripts/xsens_bvh_to_robot.py \
 like
 ```bash
 uv run scripts/xsens_bvh_to_robot.py  \
-  --robot unitree_h1_2 \
+  --robot unitree_g1 \
   --scale 0.01 \
   --reset_to_zero \
   --bvh_format 3DSM \
   --bvh_file assets/xsens_bvh_test/251021_04_boxing_120Hz_cm_3DsMax.bvh \
-  --save_path retargeting_data/h1/251021_04_boxing_120Hz_cm_3DsMax.pkl
+  --save_path retargeting_data/g1/251021_04_boxing_120Hz_cm_3DsMax.pkl
 ```
 For the 25-DoF I3 model, select `--robot i3`. This example skips the sample's initial calibration frame and saves the motion without opening the viewer.
 
@@ -592,16 +473,6 @@ Designing a single config for all different humans is not trivial. We observe so
 
 Our IK solver is built upon [mink](https://github.com/kevinzakka/mink) and [mujoco](https://github.com/google-deepmind/mujoco). Our visualization is built upon [mujoco](https://github.com/google-deepmind/mujoco). The human motion data we try includes [AMASS](https://amass.is.tue.mpg.de/), [OMOMO](https://github.com/lijiaman/omomo_release), and [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset).
 
-The original robot models can be found at the following locations:
+Upstream Unitree G1 model files
 
-* [Berkley Humanoid Lite](https://github.com/HybridRobotics/Berkeley-Humanoid-Lite-Assets): CC-BY-SA-4.0 license
-* [Booster K1](https://www.boosterobotics.com/)
-* [Booster T1](https://booster.feishu.cn/wiki/UvowwBes1iNvvUkoeeVc3p5wnUg) ([English](https://booster.feishu.cn/wiki/DtFgwVXYxiBT8BksUPjcOwG4n4f))
-* [EngineAI PM01](https://github.com/engineai-robotics/engineai_ros2_workspace): [Link to file](https://github.com/engineai-robotics/engineai_ros2_workspace/blob/community/src/simulation/mujoco/assets/resource) 
-* [Fourier N1](https://github.com/FFTAI/Wiki-GRx-Gym): [Link to file](https://github.com/FFTAI/Wiki-GRx-Gym/tree/FourierN1/legged_gym/resources/robots/N1)
-* [Galaxea R1 Pro](https://galaxea-dynamics.com/): MIT license
-* [HighToqure Hi](https://www.hightorquerobotics.com/hi/)
-* [LEJU Kuavo S45](https://gitee.com/leju-robot/kuavo-ros-opensource/blob/master/LICENSE): MIT license
-* [PAL Robotics' Talos](https://github.com/google-deepmind/mujoco_menagerie): [Link to file](https://github.com/google-deepmind/mujoco_menagerie/tree/main/pal_talos)
-* [Toddlerbot](https://github.com/hshi74/toddlerbot): [Link to file](https://github.com/hshi74/toddlerbot/tree/main/toddlerbot/descriptions/toddlerbot_active)
 * [Unitree G1](https://github.com/unitreerobotics/unitree_ros): [Link to file](https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description)

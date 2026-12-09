@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 from isaacgym import gymapi
 from isaacgym.torch_utils import *
@@ -42,15 +44,8 @@ env_lower = gymapi.Vec3(-spacing, 0.0, -spacing)
 env_upper = gymapi.Vec3(spacing, 0.0, spacing)
 
 
-asset_root = "../assets/"
-# asset_file = "agibot_a2/urdf/model.urdf"
-# asset_file = "unitree_h1/h1.urdf"
-# asset_file = "adam_lite/adam_lite.urdf"
-# asset_file = "openloong/AzureLoong.urdf"
-# asset_file = "booster_t1/T1_serial.xml"
-# asset_file = "unitree_h1_2/h1_2.urdf"
-# asset_file = "unitree_h1_2/h1_2_handless.urdf"
-asset_file = "pnd_adam_lite/adam_lite.urdf"
+asset_root = str(Path(__file__).resolve().parents[1] / "assets")
+asset_file = "unitree_g1/g1_custom_collision_29dof.urdf"
 
 # Load asset with default control type of position for all joints
 asset_options = gymapi.AssetOptions()

@@ -18,7 +18,7 @@ from general_motion_retargeting import GeneralMotionRetargeting
 
 DATA_DIR: pathlib.Path = pathlib.Path(__file__).parent / "data"
 
-ROBOTS: tuple[str, ...] = ("unitree_g1", "booster_t1")
+ROBOTS: tuple[str, ...] = ("unitree_g1",)
 REQUIRED_TRACKING_BODIES: tuple[str, ...] = (
     "pelvis",
     "left_foot",
