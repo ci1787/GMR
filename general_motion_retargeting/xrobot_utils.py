@@ -17,36 +17,37 @@ from .rot_utils import quat_mul_np
 
 
 class XRobotStreamer:
+    BODY_JOINT_NAMES = (
+        "Pelvis",
+        "Left_Hip",
+        "Right_Hip",
+        "Spine1",
+        "Left_Knee",
+        "Right_Knee",
+        "Spine2",
+        "Left_Ankle",
+        "Right_Ankle",
+        "Spine3",
+        "Left_Foot",
+        "Right_Foot",
+        "Neck",
+        "Left_Collar",
+        "Right_Collar",
+        "Head",
+        "Left_Shoulder",
+        "Right_Shoulder",
+        "Left_Elbow",
+        "Right_Elbow",
+        "Left_Wrist",
+        "Right_Wrist",
+        "Left_Hand",
+        "Right_Hand",
+    )
+
     def __init__(self):
         xrt.init()
 
-        # Joint names for reference
-        self.body_joint_names = [
-            "Pelvis",
-            "Left_Hip",
-            "Right_Hip",
-            "Spine1",
-            "Left_Knee",
-            "Right_Knee",
-            "Spine2",
-            "Left_Ankle",
-            "Right_Ankle",
-            "Spine3",
-            "Left_Foot",
-            "Right_Foot",
-            "Neck",
-            "Left_Collar",
-            "Right_Collar",
-            "Head",
-            "Left_Shoulder",
-            "Right_Shoulder",
-            "Left_Elbow",
-            "Right_Elbow",
-            "Left_Wrist",
-            "Right_Wrist",
-            "Left_Hand",
-            "Right_Hand",
-        ]
+        self.body_joint_names = list(self.BODY_JOINT_NAMES)
 
         self.hand_joint_names = [
             "Wrist",
@@ -248,7 +249,8 @@ class XRobotStreamer:
 
         return body_pose_dict
 
-    def coordinate_transform_unity_data(self, body_pose_dict):
+    @staticmethod
+    def coordinate_transform_unity_data(body_pose_dict):
 
         for body_name, value in body_pose_dict.items():
             x, y, z = value[0]

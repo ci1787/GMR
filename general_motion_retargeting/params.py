@@ -37,6 +37,7 @@ IK_CONFIG_DICT = {
     },
     "xrobot": {
         "unitree_g1": IK_CONFIG_ROOT / "xrobot_to_g1.json",
+        "i3": IK_CONFIG_ROOT / "xrobot_to_i3.json",
     },
     "xsens_mvn": {
         "unitree_g1": IK_CONFIG_ROOT / "xsens_mvn_to_g1.json",

@@ -25,10 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The regression tests use the Unitree G1 model.
+          # The regression tests use I3 and Unitree G1 models.
           sparse-checkout: |
             general_motion_retargeting
+            scripts/pico_live_streaming.py
             tests
+            assets/i3
             assets/unitree_g1
             pyproject.toml
             uv.lock
